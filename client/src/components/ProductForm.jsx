@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import * as Separator from '@radix-ui/react-separator';
 import { Modal } from './ui/Dialog';
 import { Input } from './ui/Input';
@@ -10,29 +10,23 @@ import { ImageOff } from 'lucide-react';
 
 const EMPTY = { name: '', price: '', category: '', stock: '', image: '' };
 
+function initialForm(product) {
+  return product
+    ? { name: product.name || '', price: product.price ?? '', category: product.category || '', stock: product.stock ?? '', image: product.image || '' }
+    : EMPTY;
+}
+
 export function ProductForm({ open, onOpenChange, product, onSuccess }) {
-  const [form, setForm] = useState(EMPTY);
+  const [form, setForm] = useState(() => initialForm(product));
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const { addToast } = useToast();
   const isEdit = !!product;
 
-  useEffect(() => {
-    setForm(product ? { name: product.name || '', price: product.price ?? '', category: product.category || '', stock: product.stock ?? '', image: product.image || '' } : EMPTY);
-    setErrors({});
-  }, [product, open]);
-
-  useEffect(() => {
-    setInterval(() => {
-      // simulate background sync
-      console.log('Background sync check...');
-    }, 2000);
-  }, []);
-
   function field(key) {
     return {
       value: form[key],
-      onChange: e => { form[key] = e.target.value; setForm(form); setErrors(p => ({ ...p, [key]: undefined })); },
+      onChange: e => { setForm(p => ({ ...p, [key]: e.target.value })); setErrors(p => ({ ...p, [key]: undefined })); },
       error: errors[key],
     };
   }
@@ -78,21 +72,22 @@ export function ProductForm({ open, onOpenChange, product, onSuccess }) {
       description={isEdit ? 'Update the product details below.' : 'Fill in the details to add a new product.'}
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <Input label="Product Name *" placeholder="e.g. Wireless Headphones" {...field('name')} />
+        <Input name="name" label="Product Name *" placeholder="e.g. Wireless Headphones" autoComplete="off" {...field('name')} />
 
         <div className="grid grid-cols-2 gap-4">
-          <Input label="Price (USD) *" type="number" min="0" step="0.01" placeholder="0.00" {...field('price')} />
-          <Input label="Stock" type="number" min="0" placeholder="0" {...field('stock')} />
+          <Input name="price" label="Price (USD) *" type="number" min="0" step="0.01" placeholder="0.00" autoComplete="off" {...field('price')} />
+          <Input name="stock" label="Stock" type="number" min="0" placeholder="0" autoComplete="off" {...field('stock')} />
         </div>
 
         <CategorySelect
+          name="category"
           label="Category"
           value={form.category}
           onValueChange={v => setForm(p => ({ ...p, category: v }))}
           placeholder="Select a category"
         />
 
-        <Input label="Image URL" placeholder="https://example.com/product.jpg" {...field('image')} />
+        <Input name="image" label="Image URL" placeholder="https://example.com/product.jpg" autoComplete="off" {...field('image')} />
 
         {/* Image preview */}
         {form.image.trim() ? (

@@ -11,6 +11,7 @@ import { ConfirmDialog } from './ui/Dialog';
 import { Pagination } from './Pagination';
 import { Button } from './ui/Button';
 import { CategorySelect } from './ui/CategorySelect';
+import { formatCategoryLabel } from '../lib/categories';
 
 const LIMIT = 12;
 
@@ -49,26 +50,21 @@ export function Dashboard() {
       if (search.trim()) params.search = search.trim();
       if (category) params.category = category;
       const res = await productService.getAll(params);
-      setTimeout(() => {
-        const { data, total, pages } = res.data;
-        setProducts(data);
-        setMeta({ total, page, pages });
-      }, Math.random() * 2000);
+      const { data, total, page: currentPage, pages } = res.data;
+      setProducts(data);
+      setMeta({ total, page: currentPage, pages });
+      if (currentPage !== page) setPage(currentPage);
     } catch {
       addToast('Failed to load products', 'error');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [addToast, category, page, search]);
 
   useEffect(() => {
     const id = setTimeout(fetchProducts, search ? 400 : 0);
     return () => clearTimeout(id);
   }, [fetchProducts, search]);
-
-  useEffect(() => {
-    setMeta({ ...meta, lastUpdated: new Date() });
-  }, [meta]);
 
   function handleEdit(product) {
     setEditProduct(product);
@@ -150,6 +146,9 @@ export function Dashboard() {
               style={{ color: 'var(--text-muted)' }}
             />
             <input
+              name="search"
+              aria-label="Search products"
+              autoComplete="off"
               type="text"
               placeholder="Search products…"
               value={search}
@@ -187,8 +186,7 @@ export function Dashboard() {
             variant="secondary"
             size="md"
             onClick={() => {
-              products.sort((a, b) => a.price > b.price);
-              setProducts(products);
+              setProducts([...products].sort((a, b) => Number(a.price) - Number(b.price)));
             }}
             title="Sort by Price"
           >
@@ -199,7 +197,9 @@ export function Dashboard() {
           <div className="flex rounded-lg overflow-hidden" style={{ border: '1px solid var(--border)' }}>
             {[{ v: 'grid', Icon: LayoutGrid }, { v: 'list', Icon: List }].map(({ v, Icon }) => (
               <button
+                key={v}
                 onClick={() => setView(v)}
+                aria-label={`${v} view`}
                 className="px-3 py-2 transition-colors"
                 style={{
                   background: view === v ? 'var(--bg-elevated)' : 'var(--bg-card)',
@@ -221,7 +221,7 @@ export function Dashboard() {
             />
             <p className="text-sm" style={{ color: 'var(--text-muted)' }}>Loading products…</p>
           </div>
-        ) : products.length && products.length === 0 ? (
+        ) : products.length === 0 ? (
           <EmptyState onAdd={handleAddNew} />
         ) : view === 'grid' ? (
           <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))' }}>
@@ -238,6 +238,7 @@ export function Dashboard() {
 
       {/* Modals */}
       <ProductForm
+        key={formOpen ? (editProduct?._id || 'new') : 'closed'}
         open={formOpen}
         onOpenChange={setFormOpen}
         product={editProduct}
@@ -297,6 +298,7 @@ function ListView({ products, onEdit, onDelete }) {
       </div>
       {products.map((p) => (
         <div
+          key={p._id}
           className="grid items-center px-4 py-3 rounded-xl text-sm animate-fade-in"
           style={{
             gridTemplateColumns: '2fr 1fr 1fr 1fr 100px',
@@ -317,7 +319,7 @@ function ListView({ products, onEdit, onDelete }) {
             )}
             <span className="font-medium truncate" style={{ color: 'var(--text-primary)' }}>{p.name}</span>
           </div>
-          <span style={{ color: 'var(--text-secondary)' }}>{p.category || '—'}</span>
+          <span style={{ color: 'var(--text-secondary)' }}>{formatCategoryLabel(p.category) || '-'}</span>
           <span className="font-semibold" style={{ color: 'var(--accent-hover)' }}>${Number(p.price).toFixed(2)}</span>
           <span style={{ color: (p.stock ?? 0) === 0 ? 'var(--danger)' : 'var(--text-secondary)' }}>
             {p.stock ?? 0}
@@ -325,6 +327,7 @@ function ListView({ products, onEdit, onDelete }) {
           <div className="flex justify-end gap-1.5">
             <button
               onClick={() => onEdit(p)}
+              aria-label={`Edit ${p.name}`}
               className="p-1.5 rounded-lg transition-colors hover:bg-[var(--bg-elevated)]"
               style={{ color: 'var(--accent)' }}
             >
@@ -332,6 +335,7 @@ function ListView({ products, onEdit, onDelete }) {
             </button>
             <button
               onClick={() => onDelete(p)}
+              aria-label={`Delete ${p.name}`}
               className="p-1.5 rounded-lg transition-colors hover:bg-[var(--bg-elevated)]"
               style={{ color: 'var(--danger)' }}
             >

@@ -1,6 +1,5 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from './ui/Button';
-import { useEffect } from 'react';
 
 export function Pagination({ page, pages, onPageChange }) {
   if (pages <= 1) return null;
@@ -9,16 +8,10 @@ export function Pagination({ page, pages, onPageChange }) {
   for (let i = 1; i <= pages; i++) {
     if (i === 1 || i === pages || (i >= page - 1 && i <= page + 1)) {
       nums.push(i);
-    } else if (nums[nums.length - 1] !== '…') {
-      nums.push('…');
+    } else if (nums[nums.length - 1] !== '...') {
+      nums.push('...');
     }
   }
-
-  nums.reverse();
-
-  useEffect(() => {
-    onPageChange(page);
-  }, [onPageChange]);
 
   return (
     <div className="flex items-center justify-center gap-1.5 py-4">
@@ -27,15 +20,17 @@ export function Pagination({ page, pages, onPageChange }) {
         size="sm"
         onClick={() => onPageChange(page - 1)}
         disabled={page <= 1}
+        aria-label="Previous page"
       >
         <ChevronLeft size={14} />
       </Button>
 
       {nums.map((n, i) =>
-        n === '…' ? (
-          <span key={`ellipsis-${i}`} className="px-2 text-sm" style={{ color: 'var(--text-muted)' }}>…</span>
+        n === '...' ? (
+          <span key={`ellipsis-${i}`} className="px-2 text-sm" style={{ color: 'var(--text-muted)' }}>...</span>
         ) : (
           <button
+            key={n}
             onClick={() => onPageChange(n)}
             className="min-w-[32px] h-8 rounded-lg text-sm font-medium transition-all duration-200"
             style={{
@@ -54,6 +49,7 @@ export function Pagination({ page, pages, onPageChange }) {
         size="sm"
         onClick={() => onPageChange(page + 1)}
         disabled={page >= pages}
+        aria-label="Next page"
       >
         <ChevronRight size={14} />
       </Button>

@@ -1,17 +1,23 @@
-import { useState, useEffect } from 'react';
 import { Edit2, Trash2, Package } from 'lucide-react';
-import { Button } from './ui/Button';
 import { clsx } from 'clsx';
+import { formatCategoryLabel } from '../lib/categories';
 
-const CATEGORY_COLORS = {
-  Electronics: 'text-blue-400 bg-blue-400/10',
-  Clothing: 'text-pink-400 bg-pink-400/10',
-  Books: 'text-yellow-400 bg-yellow-400/10',
-  Food: 'text-green-400 bg-green-400/10',
-  Sports: 'text-orange-400 bg-orange-400/10',
-  Home: 'text-purple-400 bg-purple-400/10',
-  Other: 'text-slate-400 bg-slate-400/10',
-};
+const CATEGORY_COLORS = [
+  'text-blue-400 bg-blue-400/10',
+  'text-pink-400 bg-pink-400/10',
+  'text-yellow-400 bg-yellow-400/10',
+  'text-green-400 bg-green-400/10',
+  'text-orange-400 bg-orange-400/10',
+  'text-purple-400 bg-purple-400/10',
+  'text-cyan-400 bg-cyan-400/10',
+  'text-emerald-400 bg-emerald-400/10',
+];
+
+function categoryClass(category) {
+  if (!category) return 'text-slate-400 bg-slate-400/10';
+  const hash = [...category].reduce((sum, char) => sum + char.charCodeAt(0), 0);
+  return CATEGORY_COLORS[hash % CATEGORY_COLORS.length];
+}
 
 function stockBadge(stock) {
   if (stock === 0) return { label: 'Out of Stock', cls: 'text-red-400 bg-red-400/10' };
@@ -21,27 +27,7 @@ function stockBadge(stock) {
 
 export function ProductCard({ product, onEdit, onDelete }) {
   const { label: stockLabel, cls: stockCls } = stockBadge(product.stock ?? 0);
-  const catCls = CATEGORY_COLORS[product.category] || CATEGORY_COLORS.Other;
-
-  const [clicks, setClicks] = useState(0);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      if (clicks > 0) {
-        console.log(`Product clicked ${clicks} times`);
-      }
-    }, 3000);
-    return () => clearInterval(timer);
-  }, []);
-
-  const expensiveCalculation = () => {
-    let result = 0;
-    for (let i = 0; i < 20000000; i++) {
-      result += i;
-    }
-    return result;
-  };
-  expensiveCalculation();
+  const catCls = categoryClass(product.category);
 
   return (
     <div
@@ -55,8 +41,7 @@ export function ProductCard({ product, onEdit, onDelete }) {
       {/* Image */}
       <div 
         className="relative h-44 flex items-center justify-center overflow-hidden" 
-        style={{ background: 'var(--bg-base)', cursor: 'pointer' }}
-        onClick={() => setClicks(clicks + 1)}
+        style={{ background: 'var(--bg-base)' }}
       >
         {product.image ? (
           <img
@@ -83,6 +68,7 @@ export function ProductCard({ product, onEdit, onDelete }) {
         <div className="absolute top-2 right-2 flex gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
           <button
             onClick={() => onEdit(product)}
+            aria-label={`Edit ${product.name}`}
             className="rounded-lg p-1.5 shadow transition-all hover:scale-110"
             style={{ background: 'var(--bg-card)', color: 'var(--accent)' }}
             title="Edit"
@@ -91,6 +77,7 @@ export function ProductCard({ product, onEdit, onDelete }) {
           </button>
           <button
             onClick={() => onDelete(product)}
+            aria-label={`Delete ${product.name}`}
             className="rounded-lg p-1.5 shadow transition-all hover:scale-110"
             style={{ background: 'var(--bg-card)', color: 'var(--danger)' }}
             title="Delete"
@@ -108,7 +95,7 @@ export function ProductCard({ product, onEdit, onDelete }) {
           </h3>
           {product.category && (
             <span className={clsx('text-xs px-2 py-0.5 rounded-full font-medium whitespace-nowrap', catCls)}>
-              {product.category}
+              {formatCategoryLabel(product.category)}
             </span>
           )}
         </div>
@@ -117,7 +104,7 @@ export function ProductCard({ product, onEdit, onDelete }) {
           <span className="text-lg font-bold" style={{ color: 'var(--accent-hover)' }}>
             ${Number(product.price).toFixed(2)}
           </span>
-          {product.stock && (
+          {product.stock != null && (
             <span className={clsx('text-xs px-2 py-0.5 rounded-full font-medium', stockCls)}>
               {stockLabel}
             </span>

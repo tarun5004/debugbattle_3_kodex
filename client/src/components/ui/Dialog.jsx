@@ -3,7 +3,6 @@ import * as AlertDialog from '@radix-ui/react-alert-dialog';
 import { X } from 'lucide-react';
 import { Button } from './Button';
 
-/* ── Sheet / Modal ─────────────────────────────────────── */
 export function Modal({ open, onOpenChange, title, children, width = '520px' }) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -33,6 +32,7 @@ export function Modal({ open, onOpenChange, title, children, width = '520px' }) 
             </Dialog.Title>
             <Dialog.Close asChild>
               <button
+                aria-label="Close"
                 className="rounded-lg p-1.5 transition-colors hover:bg-[var(--bg-elevated)]"
                 style={{ color: 'var(--text-muted)' }}
               >
@@ -47,7 +47,6 @@ export function Modal({ open, onOpenChange, title, children, width = '520px' }) 
   );
 }
 
-/* ── Confirm Delete Dialog ─────────────────────────────── */
 export function ConfirmDialog({ open, onOpenChange, onConfirm, loading, productName }) {
   return (
     <AlertDialog.Root open={open} onOpenChange={onOpenChange}>

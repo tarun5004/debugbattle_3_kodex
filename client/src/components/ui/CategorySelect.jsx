@@ -1,13 +1,12 @@
 import * as Select from '@radix-ui/react-select';
 import { ChevronDown, Check } from 'lucide-react';
 import { clsx } from 'clsx';
-
-export const CATEGORIES = ['Electronics', 'Clothing', 'Books', 'Food', 'Sports', 'Home', 'Other'];
+import { CATEGORIES, formatCategoryLabel } from '../../lib/categories';
 
 const ALL_SENTINEL = '__all__';
 
-export function CategorySelect({ value, onValueChange, placeholder = 'All Categories', includAll = false }) {
-  // When includAll=true and no category selected, map '' → sentinel so the "All Categories" row shows highlighted.
+export function CategorySelect({ label, name, value, onValueChange, placeholder = 'All Categories', includAll = false }) {
+  // When includAll=true and no category selected, map '' -> sentinel so the "All Categories" row shows highlighted.
   // When includAll=false (form), pass undefined so Radix shows the placeholder text.
   const selectValue = value === ''
     ? (includAll ? ALL_SENTINEL : undefined)
@@ -18,8 +17,14 @@ export function CategorySelect({ value, onValueChange, placeholder = 'All Catego
   }
 
   return (
-    <Select.Root value={selectValue} onValueChange={handleChange}>
+    <Select.Root name={name} value={selectValue} onValueChange={handleChange}>
+      {label && (
+        <span className="mb-1.5 block text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
+          {label}
+        </span>
+      )}
       <Select.Trigger
+        aria-label={label || placeholder}
         className={clsx(
           'inline-flex items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-sm w-full',
           'bg-[var(--bg-base)] border border-[var(--border)]',
@@ -46,7 +51,7 @@ export function CategorySelect({ value, onValueChange, placeholder = 'All Catego
               <SelectItem value={ALL_SENTINEL}>All Categories</SelectItem>
             )}
             {CATEGORIES.map((cat) => (
-              <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+              <SelectItem key={cat} value={cat}>{formatCategoryLabel(cat)}</SelectItem>
             ))}
           </Select.Viewport>
         </Select.Content>
